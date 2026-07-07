@@ -1,0 +1,25 @@
+{
+  "name": "outbreak-info-api",
+  "version": "0.1.0",
+  "description": "Minimal, dependency-free client for the Muninn / outbreak.info HTTP API.",
+  "type": "module",
+  "main": "src/index.js",
+  "exports": "./src/index.js",
+  "files": [
+    "src"
+  ],
+  "scripts": {
+    "test": "node --test"
+  },
+  "keywords": [
+    "outbreak.info",
+    "muninn",
+    "api",
+    "client",
+    "genomics"
+  ],
+  "license": "MIT",
+  "engines": {
+    "node": ">=18"
+  }
+}
