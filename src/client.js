@@ -1,5 +1,10 @@
 import { config } from "./config.js";
-import { countByCollectionDateAndLineage } from "./endpoints/mutations.js";
+import {
+  countByCollectionDateAndLineage,
+  gffFeature,
+  frequencyScore,
+} from "./endpoints/mutations.js";
+import { forMutationsAggregateBySampleAndCollectionDate } from "./endpoints/phenotype_metric_values.js";
 
 /**
  * Client for the Muninn / outbreak.info HTTP API.
@@ -15,6 +20,12 @@ export class OutbreakInfoAPI {
     this.mutations = {
       countByCollectionDateAndLineage: (params) =>
         countByCollectionDateAndLineage(baseUrl, params),
+      gffFeature: () => gffFeature(baseUrl),
+      frequencyScore: (params) => frequencyScore(baseUrl, params),
+    };
+    this.phenotypeMetricValues = {
+      forMutationsAggregateBySampleAndCollectionDate: (params) =>
+        forMutationsAggregateBySampleAndCollectionDate(baseUrl, params),
     };
   }
 }

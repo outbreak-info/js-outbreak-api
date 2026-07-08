@@ -36,3 +36,49 @@ export function countByCollectionDateAndLineage(baseUrl = config.baseAPIUrl, par
     },
   );
 }
+
+/**
+ * `GET /mutations:gffFeature`
+ *
+ * List the GFF features present in mutations.
+ *
+ * Takes no parameters.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ *
+ * Resolves to an array of GFF feature names (`string[]`), or
+ * `{ status, statusText, body }` on a non-2xx response.
+ */
+export function gffFeature(baseUrl = config.baseAPIUrl) {
+  return request(baseUrl, "/mutations:gffFeature", {});
+}
+
+/**
+ * `GET /mutations/frequency/score`
+ *
+ * Count samples per mutation alongside a phenotype metric value.
+ *
+ * `params`:
+ * - `region` — GFF feature; only mutations in this region are included. Required.
+ * - `metric` — phenotype metric whose values are included in the results. Required.
+ * - `includeRefs` — if `true`, include mutations where ref aa = alt aa. Defaults to `false` on the server.
+ * - `q` — query against samples; only matching samples are counted.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ *
+ * Resolves to an array of
+ * `{ ref_aa, alt_aa, position_aa, pheno_value, count }` rows, or
+ * `{ status, statusText, body }` on a non-2xx response.
+ */
+export function frequencyScore(baseUrl = config.baseAPIUrl, params) {
+  return request(
+    baseUrl,
+    "/mutations/frequency/score",
+    {
+      region: params.region,
+      metric: params.metric,
+      include_refs: params.includeRefs,
+      q: params.q,
+    },
+  );
+}
