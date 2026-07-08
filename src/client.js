@@ -5,6 +5,7 @@ import {
   frequencyScore,
 } from "./endpoints/mutations.js";
 import { forMutationsAggregateBySampleAndCollectionDate } from "./endpoints/phenotype_metric_values.js";
+import { list as listPhenotypeMetrics } from "./endpoints/phenotype_metrics.js";
 
 /**
  * Client for the Muninn / outbreak.info HTTP API.
@@ -26,6 +27,9 @@ export class OutbreakInfoAPI {
     this.phenotypeMetricValues = {
       forMutationsAggregateBySampleAndCollectionDate: (params) =>
         forMutationsAggregateBySampleAndCollectionDate(baseUrl, params),
+    };
+    this.phenotypeMetrics = {
+      list: () => listPhenotypeMetrics(baseUrl),
     };
   }
 }
