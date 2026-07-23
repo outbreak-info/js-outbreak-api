@@ -6,6 +6,10 @@ import {
 } from "./endpoints/mutations.js";
 import { forMutationsAggregateBySampleAndCollectionDate } from "./endpoints/phenotype_metric_values.js";
 import { list as listPhenotypeMetrics } from "./endpoints/phenotype_metrics.js";
+import {
+  countByCollectionDate,
+  mutationProfile,
+} from "./endpoints/lineages.js";
 
 /**
  * Client for the Muninn / outbreak.info HTTP API.
@@ -30,6 +34,10 @@ export class OutbreakInfoAPI {
     };
     this.phenotypeMetrics = {
       list: () => listPhenotypeMetrics(baseUrl),
+    };
+    this.lineages = {
+      countByCollectionDate: (params) => countByCollectionDate(baseUrl, params),
+      mutationProfile: (params) => mutationProfile(baseUrl, params),
     };
   }
 }

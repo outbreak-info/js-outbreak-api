@@ -7,7 +7,7 @@ import { OutbreakInfoAPI } from "outbreak-info-api";
 
 const api = new OutbreakInfoAPI("https://api.outbreak.info");
 
-// GET /v0/mutations:countByCollectionDateAndLineage
+// GET /v1/mutations:countByCollectionDateAndLineage
 const rows = await api.mutations.countByCollectionDateAndLineage({
 ...
 });

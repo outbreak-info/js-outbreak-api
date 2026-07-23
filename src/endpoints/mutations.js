@@ -2,7 +2,7 @@ import { config } from "../config.js";
 import { request } from "../http.js";
 
 /**
- * `GET /v0/mutations:countByCollectionDateAndLineage`
+ * `GET /v1/mutations:countByCollectionDateAndLineage`
  *
  * Count samples carrying a specific mutation, grouped by collection date and lineage.
  *
@@ -23,7 +23,7 @@ import { request } from "../http.js";
 export function countByCollectionDateAndLineage(baseUrl = config.baseAPIUrl, params) {
   return request(
     baseUrl,
-    "/v0/mutations:countByCollectionDateAndLineage",
+    "/v1/mutations:countByCollectionDateAndLineage",
     {
       change_bin: params.changeBin,
       position: params.position,
@@ -50,19 +50,19 @@ export function countByCollectionDateAndLineage(baseUrl = config.baseAPIUrl, par
  * `{ status, statusText, body }` on a non-2xx response.
  */
 export function gffFeature(baseUrl = config.baseAPIUrl) {
-  return request(baseUrl, "/mutations:gffFeature", {});
+  return request(baseUrl, "/v1/mutations:gffFeatures", {});
 }
 
 /**
- * `GET /mutations/frequency/score`
+ * `GET /v1/mutations:countByPhenotypeScore`
  *
- * Count samples per mutation alongside a phenotype metric value.
+ * Count samples per consensus amino-acid mutation alongside a phenotype metric value.
  *
  * `params`:
  * - `region` — GFF feature; only mutations in this region are included. Required.
  * - `metric` — phenotype metric whose values are included in the results. Required.
  * - `includeRefs` — if `true`, include mutations where ref aa = alt aa. Defaults to `false` on the server.
- * - `q` — query against samples; only matching samples are counted.
+ * - `filter` — query over all `samples` columns plus the joined `geo_locations` columns (raw names, e.g. admin1_name, country_name); only matching samples are counted. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -73,12 +73,12 @@ export function gffFeature(baseUrl = config.baseAPIUrl) {
 export function frequencyScore(baseUrl = config.baseAPIUrl, params) {
   return request(
     baseUrl,
-    "/mutations/frequency/score",
+    "/v1/mutations:countByPhenotypeScore",
     {
       region: params.region,
       metric: params.metric,
       include_refs: params.includeRefs,
-      q: params.q,
+      filter: params.filter,
     },
   );
 }

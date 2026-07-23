@@ -2,7 +2,7 @@ import { config } from "../config.js";
 import { request } from "../http.js";
 
 /**
- * `GET /v0/phenotype_metric_values:forMutationsAggregateBySampleAndCollectionDate`
+ * `GET /v1/phenotypeMetricValues:forMutationsAggregateBySampleAndCollectionDate`
  *
  * For a given phenotype metric, sum its values across each sample's mutations,
  * then summarize those per-sample sums (and per-sample amino-acid mutation
@@ -24,7 +24,7 @@ import { request } from "../http.js";
 export function forMutationsAggregateBySampleAndCollectionDate(baseUrl = config.baseAPIUrl, params) {
   return request(
     baseUrl,
-    "/v0/phenotype_metric_values:forMutationsAggregateBySampleAndCollectionDate",
+    "/v1/phenotypeMetricValues:forMutationsAggregateBySampleAndCollectionDate",
     {
       phenotype_metric_name: params.phenotypeMetricName,
       date_bin: params.dateBin,
