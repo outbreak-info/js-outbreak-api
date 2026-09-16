@@ -49,6 +49,7 @@ export {
   countByCollectionDate as countLineagesByCollectionDate,
   mutationIncidence as lineagesMutationIncidence,
   mutationProfile as lineagesMutationProfile,
+  relationships as lineagesRelationships,
 } from "./endpoints/lineages.js";
 
 // Phenotype metrics

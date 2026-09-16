@@ -68,6 +68,7 @@ export class OutbreakInfoAPI {
       mutationIncidence: (params) =>
         lineages.mutationIncidence(baseUrl, params),
       mutationProfile: (params) => lineages.mutationProfile(baseUrl, params),
+      relationships: (params) => lineages.relationships(baseUrl, params),
     };
 
     this.phenotypeMetrics = {

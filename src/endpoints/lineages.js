@@ -190,3 +190,37 @@ export function mutationProfile(baseUrl = config.baseAPIUrl, params = {}) {
     filter: params.filter,
   });
 }
+
+/**
+ * `GET /v1/lineages:relationships`
+ *
+ * Get a lineage's immediate parents and children. Only one hop in each
+ * direction — walk the graph yourself to reach further relatives.
+ *
+ * Useful for rolling sublineages up into a parent: Pango *aliases* descendant
+ * names once they get long, so `B.1.617.2`'s children are named `AY.1`,
+ * `AY.2`, … and no amount of name matching relates them to their parent. This
+ * endpoint is the authority on that.
+ *
+ * `params`:
+ * - `lineage` — lineage name, matched against `lineages.lineage_name` (e.g.
+ *   `"B.1.1"`). Required.
+ * - `lineageSystemName` — nomenclature system the lineage belongs to, matched
+ *   against `lineage_systems.lineage_system_name` (e.g. `"PANGO"`). Required:
+ *   a lineage name is only unique within its system.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ *
+ * Resolves to `{ lineage, parents, children }`, where `lineage` is the queried
+ * lineage and `parents`/`children` are arrays of `{ lineage_id, lineage_name,
+ * lineage_system_id, lineage_system_name }`. Relationships never cross lineage
+ * systems, so relatives are always from the same system as the query. Both
+ * arrays can be empty — recombinant roots such as `XFG` have no parents.
+ * Throws on a non-2xx response.
+ */
+export function relationships(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/lineages:relationships", {
+    lineage: params.lineage,
+    lineage_system_name: params.lineageSystemName,
+  });
+}
