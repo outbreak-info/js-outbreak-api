@@ -2,66 +2,191 @@ import { config } from "../config.js";
 import { request } from "../http.js";
 
 /**
- * `GET /v1/lineages:countByCollectionDate`
+ * Lineage endpoints.
  *
- * Per-lineage sample counts over time, binned by collection date. Counts
- * consensus lineage calls only (abundance/wastewater calls excluded).
+ * `filter` params use the API's filter mini-language — see the note in
+ * `src/endpoints/discovery.js`.
+ *
+ * Every function throws on failure rather than returning an error value. A
+ * non-2xx response throws an `Error` carrying `status`, `body` and `url`; a
+ * connection or JSON-parse failure propagates the platform's own error.
+ */
+
+/**
+ * `GET /v1/lineages`
+ *
+ * List the lineages belonging to a lineage nomenclature system.
  *
  * `params`:
- * - `filter` — query over `samples`, joined `geo_locations` (raw names, e.g. country_name, admin1_name) and `lineages`/`lineage_systems` (lineage_name, lineage_system_name) columns. Optional.
- * - `lineage` — restrict to a single lineage (`lineages.lineage_name`); omit for all lineages. Optional.
- * - `dateBin` — `"month"`, `"week"`, or `"day"`. Defaults to `"month"` on the server.
- * - `days` — custom bin size (in days) when `dateBin` is `"day"`. Defaults to 5 on the server.
- * - `maxSpanDays` — max span (in days) between collection start and end dates. Defaults to 366 on the server.
- * - `daysBeforeToday` — only count samples whose collection midpoint is within this many days before today; must be > 0. Optional.
+ * - `lineageSystemName` — name of the system to list lineages for, matched
+ *   against `lineage_systems.lineage_system_name` (e.g. `"PANGO"`). Required.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ *
+ * Resolves to an array of `{ lineage_id, lineage_name, lineage_system_id,
+ * lineage_system_name }` rows. Throws on a non-2xx response.
+ */
+export function list(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/lineages", {
+    lineage_system_name: params.lineageSystemName,
+  });
+}
+
+/**
+ * `GET /v1/lineages:abundance`
+ *
+ * Get lineage abundances per sample, or abundance summary statistics,
+ * optionally binned by date. Only abundance-based (non-consensus) lineage
+ * calls are ever included.
+ *
+ * `params`:
+ * - `groupBy` — date field to bin summaries by; only `"collection_date"` is
+ *   supported. Omit to aggregate/list over all samples. Optional.
+ * - `dateBin` — `"month"`, `"week"` or `"day"`; applies when `groupBy` is
+ *   given. Defaults to `"month"` on the server.
+ * - `days` — bin width in days when `dateBin` is `"day"`. Defaults to 1 on the
+ *   server.
+ * - `filter` — query over all `samples` columns, plus the joined
+ *   `lineages`/`lineage_systems` columns (lineage_name, lineage_system_name),
+ *   `samples_lineages` (abundance), and the `geo_locations` columns by their
+ *   raw names. Optional.
+ * - `summary` — if `true` return per-lineage abundance summary stats; if
+ *   `false` return per-sample abundance rows (only supported when `groupBy` is
+ *   omitted). Defaults to `true` on the server.
+ * - `maxSpanDays` — exclude samples whose collection window (end - start)
+ *   exceeds this many days. Defaults to 366 on the server.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ *
+ * The resolved shape depends on `groupBy` and `summary`, where a *summary row*
+ * is `{ lineage_name, lineage_system_name, sample_count, abundance_min,
+ * abundance_q1, abundance_median, abundance_q3, abundance_max }`:
+ * - `summary: true` with `groupBy` — an object keyed by date bin, each value
+ *   an array of summary rows;
+ * - `summary: true` without `groupBy` — a flat array of summary rows;
+ * - `summary: false` — an array of `{ lineage_info, sample_id, accession,
+ *   abundance }` rows, where `lineage_info` is a `{ lineage_id, lineage_name,
+ *   lineage_system_id, lineage_system_name }` object.
+ *
+ * Throws on a non-2xx response.
+ */
+export function abundance(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/lineages:abundance", {
+    group_by: params.groupBy,
+    date_bin: params.dateBin,
+    days: params.days,
+    filter: params.filter,
+    summary: params.summary,
+    max_span_days: params.maxSpanDays,
+  });
+}
+
+/**
+ * `GET /v1/lineages:countByCollectionDate`
+ *
+ * Per-lineage sample counts and prevalence over time, binned by collection
+ * date. Counts consensus lineage calls only (abundance/wastewater calls
+ * excluded).
+ *
+ * `params`:
+ * - `filter` — query over `samples`, the joined `geo_locations` (raw names,
+ *   e.g. country_name, admin1_name) and `lineages`/`lineage_systems`
+ *   (lineage_name, lineage_system_name) columns. Optional.
+ * - `lineage` — restrict to a single lineage (`lineages.lineage_name`); omit
+ *   for all lineages. Optional.
+ * - `dateBin` — `"month"`, `"week"` or `"day"`. Defaults to `"month"` on the
+ *   server.
+ * - `days` — bin width in days when `dateBin` is `"day"`. Defaults to 1 on the
+ *   server.
+ * - `maxSpanDays` — exclude samples whose collection window (end - start)
+ *   exceeds this many days. Defaults to 366 on the server.
+ * - `daysBeforeToday` — only count samples whose collection midpoint is within
+ *   this many days before today; must be > 0. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
  * Resolves to an object keyed by ISO date-bin string, each value an array of
- * `{ count, lineage_system, lineage }` rows (`count` is a number;
- * `lineage_system` and `lineage` are strings or `null`), or
- * `{ status, statusText, body }` on a non-2xx response.
+ * `{ count, lineage_system, lineage, total, prevalence }` rows (`count` and
+ * `total` are integers, `prevalence` is the lineage's share of `total`, and
+ * `lineage_system`/`lineage` are strings or `null`). Throws on a non-2xx
+ * response.
  */
-export function countByCollectionDate(baseUrl = config.baseAPIUrl, params) {
-  return request(
-    baseUrl,
-    "/v1/lineages:countByCollectionDate",
-    {
-      filter: params.filter,
-      lineage: params.lineage,
-      date_bin: params.dateBin,
-      days: params.days,
-      max_span_days: params.maxSpanDays,
-      days_before_today: params.daysBeforeToday,
-    },
-  );
+export function countByCollectionDate(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/lineages:countByCollectionDate", {
+    filter: params.filter,
+    lineage: params.lineage,
+    date_bin: params.dateBin,
+    days: params.days,
+    max_span_days: params.maxSpanDays,
+    days_before_today: params.daysBeforeToday,
+  });
+}
+
+/**
+ * `GET /v1/lineages:mutationIncidence`
+ *
+ * Get the consensus mutations prevalent within a lineage above a threshold.
+ *
+ * `params`:
+ * - `lineage` — lineage name, matched against `lineages.lineage_name` (e.g.
+ *   `"BA.2"`). Required.
+ * - `lineageSystemName` — nomenclature system the lineage belongs to, matched
+ *   against `lineage_systems.lineage_system_name` (e.g. `"PANGO"`). Required.
+ * - `changeBin` — `"nt"` to report nucleotide mutations, `"aa"` for amino-acid
+ *   mutations. Required.
+ * - `prevalenceThreshold` — minimum fraction of the lineage's samples carrying
+ *   a mutation for it to be returned; minimum allowed 0.01. Defaults to 0.75
+ *   on the server.
+ * - `matchReference` — if `false` exclude changes where ref equals alt; if
+ *   `true` include them. Defaults to `false` on the server.
+ * - `filter` — query over all `samples` columns plus the joined
+ *   `lineages`/`lineage_systems`/`samples_lineages` columns (e.g.
+ *   lineage_name, lineage_system_name). `geo_locations` columns are NOT joined
+ *   here and cannot be filtered on. Optional.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ * Resolves to a `{ sample_count, mutation_counts }` object, where
+ * `mutation_counts` is keyed by region (nt) or GFF feature (aa) and each value
+ * is an array of `{ ref, alt, pos, count, prevalence }` rows. Throws on a
+ * non-2xx response.
+ */
+export function mutationIncidence(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/lineages:mutationIncidence", {
+    lineage: params.lineage,
+    lineage_system_name: params.lineageSystemName,
+    change_bin: params.changeBin,
+    prevalence_threshold: params.prevalenceThreshold,
+    match_reference: params.matchReference,
+    filter: params.filter,
+  });
 }
 
 /**
  * `GET /v1/lineages:mutationProfile`
  *
- * Get a lineage's single-nucleotide mutation spectrum: counts per ref→alt
- * substitution class and region.
+ * Get a lineage's single-nucleotide mutation spectrum: counts and per-region
+ * prevalence per ref→alt substitution class and region.
  *
  * `params`:
- * - `lineage` — lineage name to compute the mutation spectrum for (`lineages.lineage_name`, e.g. BA.2). Required.
- * - `lineageSystemName` — lineage nomenclature system the lineage belongs to (`lineage_systems.lineage_system_name`, e.g. PANGO). Required.
- * - `filter` — query over all `samples` columns plus the joined `lineages`/`lineage_systems`/`samples_lineages` columns (e.g. lineage_name, lineage_system_name); geo_locations and alleles columns are NOT joined. Optional.
+ * - `lineage` — lineage name to compute the spectrum for, matched against
+ *   `lineages.lineage_name` (e.g. `"BA.2"`). Required.
+ * - `lineageSystemName` — nomenclature system the lineage belongs to, matched
+ *   against `lineage_systems.lineage_system_name` (e.g. `"PANGO"`). Required.
+ * - `filter` — query over all `samples` columns plus the joined
+ *   `lineages`/`lineage_systems`/`samples_lineages` columns (e.g.
+ *   lineage_name, lineage_system_name). `geo_locations` and `alleles` columns
+ *   are NOT joined here and cannot be filtered on. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
- *
- * Resolves to an array of `{ ref_nt, alt_nt, region, count }` rows (`count` is a
- * number; the rest are strings), or `{ status, statusText, body }` on a non-2xx
- * response.
+ * Resolves to an array of `{ ref_nt, alt_nt, region, count, total, prevalence
+ * }` rows (`count` and `total` are integers, `prevalence` is the substitution
+ * class's share of the region's `total`; the rest are strings). Throws on a
+ * non-2xx response.
  */
-export function mutationProfile(baseUrl = config.baseAPIUrl, params) {
-  return request(
-    baseUrl,
-    "/v1/lineages:mutationProfile",
-    {
-      lineage: params.lineage,
-      lineage_system_name: params.lineageSystemName,
-      filter: params.filter,
-    },
-  );
+export function mutationProfile(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/lineages:mutationProfile", {
+    lineage: params.lineage,
+    lineage_system_name: params.lineageSystemName,
+    filter: params.filter,
+  });
 }
