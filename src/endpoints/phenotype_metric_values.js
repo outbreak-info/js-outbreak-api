@@ -134,8 +134,9 @@ export function countVariantsByCollectionDate(baseUrl = config.baseAPIUrl, param
  *   exceeds this many days. Defaults to 366 on the server.
  * - `gffFeature` — return only this GFF feature (`amino_acids.gff_feature`,
  *   e.g. `"YP_009724390.1_NC_045512.2"` for spike); omit for one row per
- *   feature. List valid values with `mutations.gffFeatures`. An unknown
- *   feature resolves to `[]`. Optional.
+ *   feature. List valid values with `mutations.gffFeatures`, or only those the
+ *   metric scores with `phenotypeMetrics.gffFeature`. An unknown feature
+ *   resolves to `[]`. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  * Resolves to an array of `{ date, gff_feature, aggregate_value_q1,
@@ -189,8 +190,9 @@ export function forMutationsAggregateBySampleAndCollectionDate(baseUrl = config.
  *   kept. Defaults to 1 on the server.
  * - `gffFeature` — return only this GFF feature (`amino_acids.gff_feature`,
  *   e.g. `"YP_009724390.1_NC_045512.2"` for spike); omit for one row per
- *   feature. List valid values with `mutations.gffFeatures`. An unknown
- *   feature resolves to `[]`. Optional.
+ *   feature. List valid values with `mutations.gffFeatures`, or only those the
+ *   metric scores with `phenotypeMetrics.gffFeature`. An unknown feature
+ *   resolves to `[]`. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *

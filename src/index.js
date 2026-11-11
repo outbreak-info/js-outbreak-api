@@ -53,7 +53,10 @@ export {
 } from "./endpoints/lineages.js";
 
 // Phenotype metrics
-export { list as listPhenotypeMetrics } from "./endpoints/phenotype_metrics.js";
+export {
+  list as listPhenotypeMetrics,
+  gffFeature as phenotypeMetricsGffFeature,
+} from "./endpoints/phenotype_metrics.js";
 export {
   countMutationsByCollectionDate as countPhenotypeScoredMutationsByCollectionDate,
   countVariantsByCollectionDate as countPhenotypeScoredVariantsByCollectionDate,
