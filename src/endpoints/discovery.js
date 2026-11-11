@@ -19,6 +19,12 @@ import { request } from "../http.js";
  * - The words `and`/`or`/`not` are not operators and cause a 400.
  * - There is no `IN` operator and no null test; spell out the alternatives
  *   with `|` instead.
+ * - On `lineage_name` only, a trailing `*` matches the lineage and all of its
+ *   descendants within each lineage system: `lineage_name = XFG*` includes
+ *   them, `lineage_name != XFG*` excludes them. Matching rows keep their own
+ *   lineage name. Only `=`/`!=` take a wildcard, and using it on any other
+ *   column is a 400. It works wherever that endpoint's filter accepts
+ *   `lineage_name`.
  *
  * Example: `bases > 1000 ^ host = Homo sapiens`.
  *

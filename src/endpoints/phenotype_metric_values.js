@@ -122,17 +122,26 @@ export function countVariantsByCollectionDate(baseUrl = config.baseAPIUrl, param
  * - `days` — bin width in days when `dateBin` is `"day"`. Defaults to 1 on the
  *   server.
  * - `filter` — query over all `samples` columns plus the joined
- *   `geo_locations` columns (raw names, e.g. admin1_name, country_name) and
- *   `lineages`/`lineage_systems` columns (lineage_name, lineage_system_name).
+ *   `geo_locations` columns (raw names, e.g. admin1_name, country_name).
+ *   Lineage columns are NOT accepted here — use `lineagesFilter` instead.
  *   `alleles`/`amino_acids` columns are NOT joined and cannot be filtered on.
  *   Optional.
+ * - `lineagesFilter` — query over the lineage tables; `lineage_name` and
+ *   `lineage_system_name` are the useful columns, and `lineage_name` accepts
+ *   the `*` descendant wildcard (see the filter note). When set, only samples
+ *   with a matching lineage assignment are counted. Optional.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
+ * - `gffFeature` — return only this GFF feature (`amino_acids.gff_feature`,
+ *   e.g. `"YP_009724390.1_NC_045512.2"` for spike); omit for one row per
+ *   feature. List valid values with `mutations.gffFeatures`. An unknown
+ *   feature resolves to `[]`. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
- * Resolves to an array of `{ date, aggregate_value_q1, aggregate_value_median,
- * aggregate_value_q3, n_aa_q1, n_aa_median, n_aa_q3 }` rows (every quartile is
- * a number or `null`). Throws on a non-2xx response.
+ * Resolves to an array of `{ date, gff_feature, aggregate_value_q1,
+ * aggregate_value_median, aggregate_value_q3, n_aa_q1, n_aa_median, n_aa_q3 }`
+ * rows, one per date bin and feature (every quartile is a number or `null`).
+ * Throws on a non-2xx response.
  */
 export function forMutationsAggregateBySampleAndCollectionDate(baseUrl = config.baseAPIUrl, params = {}) {
   return request(
@@ -143,7 +152,9 @@ export function forMutationsAggregateBySampleAndCollectionDate(baseUrl = config.
       date_bin: params.dateBin,
       days: params.days,
       filter: params.filter,
+      lineages_filter: params.lineagesFilter,
       max_span_days: params.maxSpanDays,
+      gff_feature: params.gffFeature,
     },
   );
 }
@@ -171,12 +182,22 @@ export function forMutationsAggregateBySampleAndCollectionDate(baseUrl = config.
  *   Optional.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
+ * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
+ *   frequency. Frequency is stored as 0.05-wide bins `[a, b)`; only bins with
+ *   `a >= minAltFreq` are kept. Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]; only bins with `b <= maxAltFreq` are
+ *   kept. Defaults to 1 on the server.
+ * - `gffFeature` — return only this GFF feature (`amino_acids.gff_feature`,
+ *   e.g. `"YP_009724390.1_NC_045512.2"` for spike); omit for one row per
+ *   feature. List valid values with `mutations.gffFeatures`. An unknown
+ *   feature resolves to `[]`. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
- * Resolves to an array of `{ date, aggregate_value_q1, aggregate_value_median,
- * aggregate_value_q3, n_aa_q1, n_aa_median, n_aa_q3 }` rows. Throws on a
- * non-2xx response.
+ * Resolves to an array of `{ date, gff_feature, aggregate_value_q1,
+ * aggregate_value_median, aggregate_value_q3, n_aa_q1, n_aa_median, n_aa_q3 }`
+ * rows, one per date bin and feature (every quartile is a number or `null`).
+ * Throws on a non-2xx response.
  */
 export function forVariantsAggregateBySampleAndCollectionDate(baseUrl = config.baseAPIUrl, params = {}) {
   return request(
@@ -188,6 +209,9 @@ export function forVariantsAggregateBySampleAndCollectionDate(baseUrl = config.b
       days: params.days,
       filter: params.filter,
       max_span_days: params.maxSpanDays,
+      min_alt_freq: params.minAltFreq,
+      max_alt_freq: params.maxAltFreq,
+      gff_feature: params.gffFeature,
     },
   );
 }
