@@ -189,36 +189,6 @@ export function freqByCollectionDate(baseUrl = config.baseAPIUrl, params = {}) {
 }
 
 /**
- * `GET /v1/variants:sampleFrequency`
- *
- * Get the intra-host frequency of one change in each sample carrying it. The
- * per-sample counterpart of `mutations.sampleCount`, which counts samples
- * rather than listing them.
- *
- * Frequency is a 0.05-wide bin, not an exact value: the database stopped
- * recording exact `alt_freq`. Ingestion also discards intra-host calls below
- * frequency 0.2, so a sample carrying the change more faintly than that is
- * absent rather than present with a low frequency.
- *
- * `params`:
- * - `aa` — amino-acid change to report, as `gff_feature:ref<pos>alt` (e.g.
- *   `"S:E484K"`). Provide `aa` or `nt`, not both.
- * - `nt` — nucleotide change to report, as `region:ref<pos>alt` (e.g.
- *   `"NC_045512.2:C21T"`). Provide `aa` or `nt`, not both.
- *
- * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
- *
- * Resolves to an array of `{ sample_id, accession, alt_freq_range,
- * alt_freq_lower, alt_freq_upper }` rows. Throws on a non-2xx response.
- */
-export function sampleFrequency(baseUrl = config.baseAPIUrl, params = {}) {
-  return request(baseUrl, "/v1/variants:sampleFrequency", {
-    aa: params.aa,
-    nt: params.nt,
-  });
-}
-
-/**
  * `GET /v1/variants:countByPhenotypeScore`
  *
  * Count samples per intra-host amino-acid variant, alongside a phenotype

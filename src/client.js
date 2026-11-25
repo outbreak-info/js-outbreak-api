@@ -41,7 +41,6 @@ export class OutbreakInfoAPI {
       count: (params) => variants.count(baseUrl, params),
       freqByCollectionDate: (params) =>
         variants.freqByCollectionDate(baseUrl, params),
-      sampleFrequency: (params) => variants.sampleFrequency(baseUrl, params),
       countByPhenotypeScore: (params) =>
         variants.countByPhenotypeScore(baseUrl, params),
       mutationLag: (params) => variants.mutationLag(baseUrl, params),
@@ -116,7 +115,6 @@ export class OutbreakInfoAPI {
         count: (params) => wastewater.lineagesCount(baseUrl, params),
       },
       samples: {
-        count: (params) => wastewater.samplesCount(baseUrl, params),
         latest: (params) => wastewater.samplesLatest(baseUrl, params),
       },
     };

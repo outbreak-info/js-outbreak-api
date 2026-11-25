@@ -117,32 +117,6 @@ export function lineagesCount(baseUrl = config.baseAPIUrl, params = {}) {
 }
 
 /**
- * `GET /v1/wastewater/samples:count`
- *
- * Count the samples that carry abundance data, grouped by a column. Only
- * samples with a non-null abundance are counted, i.e. those with an
- * abundance-based lineage call. Use `samples.count` to count samples without
- * that restriction.
- *
- * `params`:
- * - `groupBy` — column to group counts by: any `samples` or joined
- *   `geo_locations` column, e.g. `"admin1_name"` or `"ww_site_id"`. Required.
- * - `filter` — query over all `samples` columns (including the wastewater
- *   ones), the joined `geo_locations` and `samples_lineages` columns.
- *   Optional.
- *
- * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
- * Resolves to an object mapping group value → sample count. Throws on a
- * non-2xx response.
- */
-export function samplesCount(baseUrl = config.baseAPIUrl, params = {}) {
-  return request(baseUrl, "/v1/wastewater/samples:count", {
-    group_by: params.groupBy,
-    filter: params.filter,
-  });
-}
-
-/**
  * `GET /v1/wastewater/samples:latest`
  *
  * Get the most recently collected sample(s), to show how current the data is.
