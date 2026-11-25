@@ -72,14 +72,18 @@ export function lineagesAbundancesBySample(baseUrl = config.baseAPIUrl, params =
  *   country_name) and the `lineages` columns (lineage_name). Optional.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
+ * - `lineageSystemName` — limit results to a single lineage system. Highly
+ *   recommended with a `*` wildcard in `lineage`: several systems may have
+ *   identically-named lineages, and without this they are all counted
+ *   together. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
  * Resolves to an array of `{ year, chunk, epiweek, week_start, week_end,
- * lineage_name, census_region, geo_admin1_name, sample_count, mean_viral_load,
- * mean_catchment_size, mean_lineage_prevalence }` rows, where
- * `mean_lineage_prevalence` is this lineage's share of the bin's total
- * weighted abundance. Throws on a non-2xx response.
+ * lineage_name, lineage_system_name, census_region, geo_admin1_name,
+ * sample_count, mean_viral_load, mean_catchment_size, mean_lineage_prevalence
+ * }` rows, where `mean_lineage_prevalence` is this lineage's share of the
+ * bin's total weighted abundance. Throws on a non-2xx response.
  */
 export function lineagesAverageAbundancesByLocation(baseUrl = config.baseAPIUrl, params = {}) {
   return request(baseUrl, "/v1/wastewater/lineages:averageAbundancesByLocation", {
@@ -87,6 +91,7 @@ export function lineagesAverageAbundancesByLocation(baseUrl = config.baseAPIUrl,
     lineage: params.lineage,
     filter: params.filter,
     max_span_days: params.maxSpanDays,
+    lineage_system_name: params.lineageSystemName,
   });
 }
 
