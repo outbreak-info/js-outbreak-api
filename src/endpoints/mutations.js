@@ -164,6 +164,9 @@ export function count(baseUrl = config.baseAPIUrl, params = {}) {
  * - `lineage` — lineage name to restrict samples to (e.g. `"BA.1"`). Required.
  * - `lineageSystemName` — name of the lineage nomenclature system the lineage
  *   belongs to (e.g. `"PANGO"`). Required.
+ * - `filter` — narrows which of the lineage's samples are considered: over all
+ *   `samples` columns plus the joined `geo_locations` columns (raw names, e.g.
+ *   admin1_name, country_name). Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -176,6 +179,7 @@ export function variantLag(baseUrl = config.baseAPIUrl, params = {}) {
   return request(baseUrl, "/v1/mutations:variantLag", {
     lineage: params.lineage,
     lineage_system_name: params.lineageSystemName,
+    filter: params.filter,
   });
 }
 
