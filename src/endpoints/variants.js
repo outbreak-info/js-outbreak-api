@@ -216,6 +216,9 @@ export function sampleFrequency(baseUrl = config.baseAPIUrl, params = {}) {
  * - `filter` — restricts which samples are counted: over all `samples` columns
  *   plus the joined `geo_locations` columns (raw names, e.g. admin1_name,
  *   country_name). Optional.
+ * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
+ *   frequency, with 0.05-wide bin-overlap semantics. Optional.
+ * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -228,6 +231,8 @@ export function countByPhenotypeScore(baseUrl = config.baseAPIUrl, params = {}) 
     metric: params.metric,
     include_refs: params.includeRefs,
     filter: params.filter,
+    min_alt_freq: params.minAltFreq,
+    max_alt_freq: params.maxAltFreq,
   });
 }
 
