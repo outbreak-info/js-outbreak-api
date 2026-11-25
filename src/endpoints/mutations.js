@@ -128,14 +128,15 @@ export function gffFeatures(baseUrl = config.baseAPIUrl, params = {}) {
  *   server.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
- * - `filter` — the accepted columns depend on `groupBy`. With `groupBy:
- *   "collection_date"`: all `samples` columns, the joined `geo_locations`
- *   columns, the change columns (nt: region, ref_nt, position_nt, alt_nt; aa:
- *   gff_feature, ref_aa, position_aa, alt_aa, ref_codon, alt_codon) and the
- *   lineage columns (lineage_name, lineage_system_name). With any other
- *   `groupBy` the filter selects samples only, so it accepts `samples` and
- *   `geo_locations` columns — change and lineage columns return 400 there.
- *   Optional.
+ * - `filter` — selects which samples are counted: over all `samples` columns
+ *   plus the joined `geo_locations` columns (raw names). With `groupBy:
+ *   "collection_date"` the lineage columns (lineage_name, lineage_system_name)
+ *   are also available; with any other `groupBy` they return 400. Change
+ *   columns go in `mutationsFilter`, not here. Optional.
+ * - `mutationsFilter` — narrows which changes are counted: over the change
+ *   columns (nt: region, ref_nt, position_nt, alt_nt; aa: gff_feature, ref_aa,
+ *   position_aa, alt_aa, ref_codon, alt_codon). Only used when `groupBy` is
+ *   `"collection_date"`. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  * Resolves to an object mapping date bin → mutation → count when `groupBy` is
@@ -150,6 +151,7 @@ export function count(baseUrl = config.baseAPIUrl, params = {}) {
     days: params.days,
     max_span_days: params.maxSpanDays,
     filter: params.filter,
+    mutations_filter: params.mutationsFilter,
   });
 }
 
