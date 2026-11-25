@@ -111,7 +111,14 @@ export function bySample(baseUrl = config.baseAPIUrl, params = {}) {
  * - `filter` — selects which *samples* are counted: over all `samples`
  *   columns, the joined `geo_locations` columns (raw names) and the lineage
  *   columns (lineage_name, lineage_system_name). It can only narrow the sample
- *   side; use `groupBy` to slice the change side. Optional.
+ *   side; use `groupBy` or `variantsFilter` to slice the change side.
+ *   Optional.
+ * - `variantsFilter` — narrows which changes are counted: over the `alleles`
+ *   columns (`changeBin: "nt"`) or the `amino_acids` columns (`changeBin:
+ *   "aa"`). Only used when `groupBy` is `"collection_date"`. Optional.
+ * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
+ *   frequency, with 0.05-wide bin-overlap semantics. Optional.
+ * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  * Resolves to an object mapping date bin → change → count when `groupBy` is
@@ -126,6 +133,9 @@ export function count(baseUrl = config.baseAPIUrl, params = {}) {
     days: params.days,
     max_span_days: params.maxSpanDays,
     filter: params.filter,
+    variants_filter: params.variantsFilter,
+    min_alt_freq: params.minAltFreq,
+    max_alt_freq: params.maxAltFreq,
   });
 }
 
