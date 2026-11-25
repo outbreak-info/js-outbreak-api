@@ -17,12 +17,13 @@ import { request } from "../http.js";
  * assay_type, avg_spot_length, bases, collection_start_date,
  * collection_end_date, geo_location_id, geo_country_name, geo_admin1_name,
  * geo_admin2_name, geo_admin3_name, ww_viral_load, ww_catchment_population,
- * ww_site_id, ww_collected_by }`
+ * ww_site_id, ww_collected_by, is_ww_sample }`
  *
  * `id`, `bases`, `geo_location_id` and `ww_catchment_population` are integers;
- * `avg_spot_length` and `ww_viral_load` are numbers; `is_retracted` is a
- * boolean; the rest are strings. Only `accession` and `organism` are
- * non-nullable alongside `id` and `is_retracted`.
+ * `avg_spot_length` and `ww_viral_load` are numbers; `is_retracted` and
+ * `is_ww_sample` (`true` for a wastewater sample) are booleans; the rest are
+ * strings. Only `accession` and `organism` are non-nullable alongside `id`,
+ * `is_retracted` and `is_ww_sample`.
  *
  * `filter` params use the API's filter mini-language — see the note in
  * `src/endpoints/discovery.js`.
