@@ -146,6 +146,9 @@ export function byMutationsAndAminoAcidPosition(baseUrl = config.baseAPIUrl, par
  *   `lineages`/`lineage_systems` columns (lineage_name, lineage_system_name).
  *   `alleles`/`amino_acids` columns are NOT joined and cannot be filtered on.
  *   Optional.
+ * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
+ *   frequency, with 0.05-wide bin-overlap semantics. Optional.
+ * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -156,5 +159,7 @@ export function byVariantsAndAminoAcidPosition(baseUrl = config.baseAPIUrl, para
   return request(baseUrl, "/v1/annotations:byVariantsAndAminoAcidPosition", {
     effect_detail: params.effectDetail,
     filter: params.filter,
+    min_alt_freq: params.minAltFreq,
+    max_alt_freq: params.maxAltFreq,
   });
 }
