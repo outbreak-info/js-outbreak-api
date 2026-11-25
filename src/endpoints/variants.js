@@ -149,6 +149,11 @@ export function count(baseUrl = config.baseAPIUrl, params = {}) {
  *   columns (lineage_name, lineage_system_name). Variant/change columns are
  *   not filterable here — an intra-host variant is stored per change, not per
  *   sample, so the filter can only narrow the sample side. Optional.
+ * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
+ *   frequency, with 0.05-wide bin-overlap semantics. Optional.
+ * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ * - `includeRefs` — if `true`, also include changes where ref equals alt.
+ *   Defaults to `false` on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -167,6 +172,9 @@ export function freqByCollectionDate(baseUrl = config.baseAPIUrl, params = {}) {
     days: params.days,
     max_span_days: params.maxSpanDays,
     filter: params.filter,
+    min_alt_freq: params.minAltFreq,
+    max_alt_freq: params.maxAltFreq,
+    include_refs: params.includeRefs,
   });
 }
 
