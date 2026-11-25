@@ -83,10 +83,10 @@ export function countMutationsByCollectionDate(baseUrl = config.baseAPIUrl, para
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, selecting observations whose 0.05-wide bin overlaps the
- *   requested window. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], with the same bin-overlap semantics.
- *   Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note in `src/endpoints/variants.js`). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  * Resolves to an array of `{ date, n, n_gte }` rows. Throws on a non-2xx
@@ -184,10 +184,10 @@ export function forMutationsAggregateBySampleAndCollectionDate(baseUrl = config.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency. Frequency is stored as 0.05-wide bins `[a, b)`; only bins with
- *   `a >= minAltFreq` are kept. Defaults to 0 on the server.
- * - `maxAltFreq` — upper bound in [0, 1]; only bins with `b <= maxAltFreq` are
- *   kept. Defaults to 1 on the server.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note in `src/endpoints/variants.js`). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  * - `gffFeature` — return only this GFF feature (`amino_acids.gff_feature`,
  *   e.g. `"YP_009724390.1_NC_045512.2"` for spike); omit for one row per
  *   feature. List valid values with `mutations.gffFeatures`, or only those the
@@ -257,8 +257,10 @@ export function byMutationsQuantile(baseUrl = config.baseAPIUrl, params = {}) {
  * - `quantile` — quantile in [0, 1] (e.g. 0.5 for the median), evaluated with
  *   `percentile_disc` over the non-zero scored-substitution values. Required.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note in `src/endpoints/variants.js`). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
