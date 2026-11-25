@@ -94,6 +94,11 @@ export function abundance(baseUrl = config.baseAPIUrl, params = {}) {
  *   (lineage_name, lineage_system_name) columns. Optional.
  * - `lineage` — restrict to a single lineage (`lineages.lineage_name`); omit
  *   for all lineages. Optional.
+ * - `lineageSystemName` — restrict to one lineage nomenclature system
+ *   (`lineage_systems.lineage_system_name`, e.g. `"PANGO"`). A lineage name is
+ *   only unique within its system, so pass this alongside `lineage` to
+ *   disambiguate. Narrows the returned rows only; the per-bin totals and
+ *   prevalences stay over every lineage in the system. Optional.
  * - `dateBin` — `"month"`, `"week"` or `"day"`. Defaults to `"month"` on the
  *   server.
  * - `days` — bin width in days when `dateBin` is `"day"`. Defaults to 1 on the
@@ -115,6 +120,7 @@ export function countByCollectionDate(baseUrl = config.baseAPIUrl, params = {}) 
   return request(baseUrl, "/v1/lineages:countByCollectionDate", {
     filter: params.filter,
     lineage: params.lineage,
+    lineage_system_name: params.lineageSystemName,
     date_bin: params.dateBin,
     days: params.days,
     max_span_days: params.maxSpanDays,
