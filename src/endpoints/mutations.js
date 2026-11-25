@@ -72,8 +72,7 @@ export function bySample(baseUrl = config.baseAPIUrl, params = {}) {
 /**
  * `GET /v1/mutations:sampleCount`
  *
- * Count the samples carrying one specific consensus mutation. The aggregate
- * counterpart of `variants.sampleFrequency`, which lists samples instead.
+ * Count the samples carrying one specific consensus mutation.
  *
  * `params`:
  * - `aa` — amino-acid change to count, as `gff_feature:ref<pos>alt` (e.g.

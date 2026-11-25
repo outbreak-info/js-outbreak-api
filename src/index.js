@@ -25,7 +25,6 @@ export {
   bySample as variantsBySample,
   count as countVariants,
   freqByCollectionDate as variantsFreqByCollectionDate,
-  sampleFrequency as variantsSampleFrequency,
   countByPhenotypeScore as countVariantsByPhenotypeScore,
   mutationLag as variantsMutationLag,
 } from "./endpoints/variants.js";
@@ -81,6 +80,5 @@ export {
   lineagesAbundancesBySample as wastewaterLineageAbundancesBySample,
   lineagesAverageAbundancesByLocation as wastewaterLineageAverageAbundancesByLocation,
   lineagesCount as countWastewaterLineages,
-  samplesCount as countWastewaterSamples,
   samplesLatest as latestWastewaterSamples,
 } from "./endpoints/wastewater.js";
