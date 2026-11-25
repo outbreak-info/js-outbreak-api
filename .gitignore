@@ -158,3 +158,6 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# macOS Finder metadata (from github/gitignore's Global/macOS.gitignore)
+.DS_Store
