@@ -256,6 +256,9 @@ export function byMutationsQuantile(baseUrl = config.baseAPIUrl, params = {}) {
  *   `"delta_bind"`). Required.
  * - `quantile` — quantile in [0, 1] (e.g. 0.5 for the median), evaluated with
  *   `percentile_disc` over the non-zero scored-substitution values. Required.
+ * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
+ *   frequency, with 0.05-wide bin-overlap semantics. Optional.
+ * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -268,6 +271,8 @@ export function byVariantsQuantile(baseUrl = config.baseAPIUrl, params = {}) {
   return request(baseUrl, "/v1/phenotypeMetricValues:byVariantsQuantile", {
     phenotype_metric_name: params.phenotypeMetricName,
     quantile: params.quantile,
+    min_alt_freq: params.minAltFreq,
+    max_alt_freq: params.maxAltFreq,
   });
 }
 
