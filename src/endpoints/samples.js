@@ -133,12 +133,10 @@ export function byMutation(baseUrl = config.baseAPIUrl, params = {}) {
  *   "aa"`: all `amino_acids` columns (position_aa, ref_aa, alt_aa,
  *   gff_feature, ref_codon, alt_codon). Required.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency. Frequency is stored as a 0.05-wide bin, so this selects
- *   observations whose bin *overlaps* the requested window: both 0.9 and 0.92
- *   return the [0.9, 0.95) and [0.95, 1] bins, because the database cannot
- *   resolve within a bin. Ingestion discards calls below 0.2. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], with the same bin-overlap semantics
- *   as `minAltFreq`. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note in `src/endpoints/variants.js`). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *

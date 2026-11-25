@@ -6,8 +6,25 @@ import { request } from "../http.js";
  *
  * An intra-host variant is a change observed *within* a sample below fixation,
  * as opposed to the consensus mutations in `src/endpoints/mutations.js`.
- * Frequency is stored as a 0.05-wide bin rather than an exact value, and
- * ingestion discards calls below frequency 0.2.
+ *
+ * ## Intra-host frequency
+ *
+ * Frequency is stored as a 0.05-wide bin (`[0, 0.05)`, `[0.05, 0.1)`, …,
+ * `[0.95, 1]`), not an exact value. Muninn's ingestion drops calls below a
+ * minimum frequency, 0.02 by default (it can be set per data load), so a
+ * fainter call is absent rather than present with a low frequency.
+ *
+ * The `minAltFreq`/`maxAltFreq` params used across this package keep only the
+ * bins that lie entirely inside the range: `minAltFreq` keeps bins starting at
+ * or above it, and `maxAltFreq` keeps bins ending at or below it. So
+ * `minAltFreq: 0.92` keeps `[0.95, 1]` but not `[0.9, 0.95)`.
+ *
+ * Avoid passing a value exactly on a bin edge. The server currently compares
+ * it as a binary float, so some edges round up and others down:
+ * `minAltFreq: 0.9` drops the `[0.9, 0.95)` bin, while `minAltFreq: 0.85`
+ * keeps `[0.85, 0.9)`. To include the bin that starts at an edge, pass a value
+ * just below it (`0.899`); to include the bin that ends at one, pass a value
+ * just above it (`0.301`).
  *
  * `filter` params use the API's filter mini-language — see the note in
  * `src/endpoints/discovery.js`.
@@ -33,10 +50,10 @@ import { request } from "../http.js";
  *   `minAltFreq`/`maxAltFreq` for frequency, since the bin column is a range
  *   type the filter language cannot express. Required.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, selecting observations whose 0.05-wide bin overlaps the
- *   requested window. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], with the same bin-overlap semantics.
- *   Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note above). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -69,8 +86,10 @@ export function list(baseUrl = config.baseAPIUrl, params = {}) {
  *   `samples` columns plus the joined `geo_locations` columns (raw names, e.g.
  *   admin1_name, country_name, not the `geo_*` response names). Required.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note above). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -117,8 +136,10 @@ export function bySample(baseUrl = config.baseAPIUrl, params = {}) {
  *   columns (`changeBin: "nt"`) or the `amino_acids` columns (`changeBin:
  *   "aa"`). Only used when `groupBy` is `"collection_date"`. Optional.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note above). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  * Resolves to an object mapping date bin → change → count when `groupBy` is
@@ -160,8 +181,10 @@ export function count(baseUrl = config.baseAPIUrl, params = {}) {
  *   not filterable here — an intra-host variant is stored per change, not per
  *   sample, so the filter can only narrow the sample side. Optional.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note above). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  * - `includeRefs` — if `true`, also include changes where ref equals alt.
  *   Defaults to `false` on the server.
  *
@@ -205,8 +228,10 @@ export function freqByCollectionDate(baseUrl = config.baseAPIUrl, params = {}) {
  *   plus the joined `geo_locations` columns (raw names, e.g. admin1_name,
  *   country_name). Optional.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note above). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *

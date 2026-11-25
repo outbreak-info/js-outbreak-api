@@ -91,8 +91,10 @@ export function byMutationsAndCollectionDate(baseUrl = config.baseAPIUrl, params
  *   `alleles`/`amino_acids` columns are NOT joined and cannot be filtered on.
  *   Optional.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note in `src/endpoints/variants.js`). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -152,8 +154,10 @@ export function byMutationsAndAminoAcidPosition(baseUrl = config.baseAPIUrl, par
  *   `alleles`/`amino_acids` columns are NOT joined and cannot be filtered on.
  *   Optional.
  * - `minAltFreq` — lower bound in [0, 1] on the intra-host alternate-allele
- *   frequency, with 0.05-wide bin-overlap semantics. Optional.
- * - `maxAltFreq` — upper bound in [0, 1], same semantics. Optional.
+ *   frequency: keeps only bins starting at or above it (see the frequency
+ *   note in `src/endpoints/variants.js`). Defaults to 0 on the server.
+ * - `maxAltFreq` — upper bound in [0, 1]: keeps only bins ending at or below
+ *   it. Defaults to 1 on the server.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
