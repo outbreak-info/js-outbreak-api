@@ -54,7 +54,6 @@ export {
 // Phenotype metrics
 export {
   list as listPhenotypeMetrics,
-  gffFeature as phenotypeMetricsGffFeature,
 } from "./endpoints/phenotype_metrics.js";
 export {
   countMutationsByCollectionDate as countPhenotypeScoredMutationsByCollectionDate,
