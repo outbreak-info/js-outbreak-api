@@ -33,6 +33,7 @@ export class OutbreakInfoAPI {
       byMutation: (params) => samples.byMutation(baseUrl, params),
       byVariant: (params) => samples.byVariant(baseUrl, params),
       count: (params) => samples.count(baseUrl, params),
+      countForLineage: (params) => samples.countForLineage(baseUrl, params),
     };
 
     this.variants = {

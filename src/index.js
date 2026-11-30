@@ -17,6 +17,7 @@ export {
   byMutation as samplesByMutation,
   byVariant as samplesByVariant,
   count as countSamples,
+  countForLineage as countSamplesForLineage,
 } from "./endpoints/samples.js";
 
 // Variants

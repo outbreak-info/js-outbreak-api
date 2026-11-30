@@ -190,3 +190,67 @@ export function count(baseUrl = config.baseAPIUrl, params = {}) {
     max_span_days: params.maxSpanDays,
   });
 }
+
+/**
+ * `GET /v1/samples:countForLineage`
+ *
+ * Count the samples assigned to a lineage, and all samples, per group of
+ * sample columns. Each row carries both, so a lineage's share of a group is
+ * `n_lineage_samples / n_total_samples`.
+ *
+ * `params`:
+ * - `groupBy` — comma-separated sample column(s) to group counts by, e.g.
+ *   `"host"` or `"host,admin1_name"`. Include `"collection_date"` to also bin
+ *   by collection date. An unknown column currently fails with a 500 rather
+ *   than a 400. Required.
+ * - `lineageName` — lineage to count. A trailing `*` (e.g. `"XFG*"`) also
+ *   counts every descendant, one row each. Descendants keep their own names,
+ *   which Pango aliasing can make look unrelated: `"XFG*"` returns rows for
+ *   `QF.1`, `QK.2`, … Each row counts its own lineage's samples, so summing
+ *   `n_lineage_samples` across the rows counts a sample once per descendant
+ *   it was called as, which can happen in abundance-based systems such as
+ *   `freyja_demixed`. An unknown name resolves to `[]`. Required.
+ * - `lineageSystemName` — nomenclature system `lineageName` belongs to (e.g.
+ *   `"PANGO"`). A lineage name is only unique within its system; omit this and
+ *   each system with a lineage of that name gets its own rows. Optional.
+ * - `filter` — query over all `samples` columns plus the joined
+ *   `geo_locations` columns (raw names, e.g. admin1_name, country_name). It
+ *   narrows `n_total_samples` as well as the lineage counts. Lineage columns
+ *   are not accepted here (400); use `lineageName` and `lineageSystemName`.
+ *   Optional.
+ * - `dateBin` — `"month"`, `"week"` or `"day"`; applies only when `groupBy`
+ *   includes `"collection_date"`. Defaults to `"month"` on the server.
+ * - `days` — bin width in days when `dateBin` is `"day"`. Defaults to 1 on the
+ *   server.
+ * - `maxSpanDays` — exclude samples whose collection window (end - start)
+ *   exceeds this many days; applies only when `groupBy` includes
+ *   `"collection_date"`. Defaults to 366 on the server.
+ *
+ * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
+ *
+ * Resolves to an array of `{ lineage_name, lineage_system_name,
+ * n_lineage_samples, n_total_samples }` rows, plus one key per `groupBy`
+ * column holding that group's value. `n_lineage_samples` counts the group's
+ * samples assigned to the lineage; `n_total_samples` counts all of the group's
+ * samples that match `filter`. Groups with no samples of the lineage are left
+ * out rather than returned with a zero count.
+ *
+ * With `"collection_date"` in `groupBy`, rows carry the date bin in place of a
+ * `collection_date` key:
+ * - `dateBin` `"month"` or `"week"` — `year` and `chunk` (the month or ISO
+ *   week number), both strings, e.g. `{ year: "2025", chunk: "6" }`;
+ * - `dateBin` `"day"` — `bin_start` and `bin_end`, ISO timestamp strings.
+ *
+ * Throws on a non-2xx response.
+ */
+export function countForLineage(baseUrl = config.baseAPIUrl, params = {}) {
+  return request(baseUrl, "/v1/samples:countForLineage", {
+    group_by: params.groupBy,
+    lineage_name: params.lineageName,
+    lineage_system_name: params.lineageSystemName,
+    filter: params.filter,
+    date_bin: params.dateBin,
+    days: params.days,
+    max_span_days: params.maxSpanDays,
+  });
+}
