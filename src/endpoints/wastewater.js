@@ -34,8 +34,8 @@ import { request } from "../http.js";
  * - `filter` — query over all `samples` columns (including the wastewater
  *   ones: ww_viral_load, ww_catchment_population, ww_site_id, ww_collected_by,
  *   census_region), the joined `geo_locations` columns (raw names, e.g.
- *   admin1_name, country_name) and the `lineages` columns (lineage_name).
- *   Optional.
+ *   admin1_name, country_name) and the `lineages`/`lineage_systems` columns
+ *   (lineage_name, lineage_system_name). Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *
@@ -68,8 +68,10 @@ export function lineagesAbundancesBySample(baseUrl = config.baseAPIUrl, params =
  *   series, and the response's `lineage_name` keeps the `*`. Omit to get every
  *   lineage separately. Optional.
  * - `filter` — query over all `samples` columns (including the wastewater
- *   ones), the joined `geo_locations` columns (raw names, e.g. admin1_name,
- *   country_name) and the `lineages` columns (lineage_name). Optional.
+ *   ones) plus the joined `geo_locations` columns (raw names, e.g.
+ *   admin1_name, country_name). Lineage columns are not accepted here (400),
+ *   despite the API's own description; select lineages with `lineage` and
+ *   `lineageSystemName` instead. Optional.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
  * - `lineageSystemName` — limit results to a single lineage system. Highly
@@ -102,8 +104,9 @@ export function lineagesAverageAbundancesByLocation(baseUrl = config.baseAPIUrl,
  *
  * `params`:
  * - `filter` — query over all `samples` columns (including the wastewater
- *   ones), the joined `geo_locations`, `samples_lineages` and `lineages`
- *   columns. Optional.
+ *   ones), the joined `geo_locations`, `samples_lineages`, `lineages` and
+ *   `lineage_systems` columns (e.g. lineage_name, lineage_system_name).
+ *   Optional.
  *
  * `baseUrl` defaults to `config.baseAPIUrl` when omitted.
  *

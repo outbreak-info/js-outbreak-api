@@ -240,8 +240,8 @@ export function countByPhenotypeScore(baseUrl = config.baseAPIUrl, params = {}) 
  * - `days` — bin width in days when `dateBin` is `"day"`. Defaults to 1 on the
  *   server.
  * - `filter` — restricts which samples are counted: over all `samples` columns
- *   plus the joined `lineages` columns (e.g. lineage_name). No geo columns are
- *   joined here. Optional.
+ *   plus the joined `lineages`/`lineage_systems` columns (lineage_name,
+ *   lineage_system_name). No geo columns are joined here. Optional.
  * - `maxSpanDays` — exclude samples whose collection window (end - start)
  *   exceeds this many days. Defaults to 366 on the server.
  *
