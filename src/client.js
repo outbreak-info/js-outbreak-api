@@ -73,7 +73,6 @@ export class OutbreakInfoAPI {
 
     this.phenotypeMetrics = {
       list: (params) => phenotypeMetrics.list(baseUrl, params),
-      gffFeature: (params) => phenotypeMetrics.gffFeature(baseUrl, params),
     };
 
     this.phenotypeMetricValues = {
