@@ -1,6 +1,6 @@
 {
   "name": "outbreak-info-api",
-  "version": "0.4.0",
+  "version": "0.3.0",
   "description": "Minimal, dependency-free client for the Muninn / outbreak.info HTTP API.",
   "type": "module",
   "main": "src/index.js",
